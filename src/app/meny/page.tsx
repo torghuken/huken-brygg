@@ -31,6 +31,14 @@ const menu = [
       { name: "Reindeer Burger & Fries", desc: "Reindeer burger, bacon, salad, garlic dressing & lingonberries", price: 325 },
     ],
   },
+  {
+    category: "Tacos",
+    items: [
+      { name: "Al Pastor", desc: "3 tacos with red onion", price: 159 },
+      { name: "Norwegian Taco", desc: "3 tacos", price: 169 },
+      { name: "Chicken Taco", desc: "3 tacos", price: 179 },
+    ],
+  },
 ];
 
 const fade = {

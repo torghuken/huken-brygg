@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
+import { blockedMessage } from "@/lib/blocked-dates";
 
 const floorConfig = {
   gastro: {
@@ -105,6 +106,7 @@ function BookingForm() {
   });
   const t = texts[lang];
   const fl = floorConfig[selectedFloor];
+  const blocked = blockedMessage(formData.date, lang);
 
   useEffect(() => {
     const f = searchParams.get("floor") as FloorId | null;
@@ -115,7 +117,7 @@ function BookingForm() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || blocked) return;
     setSubmitting(true);
     setError("");
     try {
@@ -289,6 +291,14 @@ function BookingForm() {
             </div>
           </motion.div>
 
+          {/* Fullbooket dato */}
+          <AnimatePresence>
+            {blocked && (
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="font-cormorant text-lg text-center" style={{ color: fl.accent }}>{blocked}</motion.p>
+            )}
+          </AnimatePresence>
+
           {/* Error */}
           <AnimatePresence>
             {error && (
@@ -299,12 +309,12 @@ function BookingForm() {
 
           {/* Submit */}
           <motion.div custom={4} variants={fade}>
-            <button type="submit" disabled={submitting}
+            <button type="submit" disabled={submitting || !!blocked}
               className="group relative w-full overflow-hidden py-4 font-cormorant text-base sm:text-lg tracking-[0.25em] uppercase transition-all duration-500"
               style={{
-                background: submitting ? "transparent" : `rgba(${fl.accentRgb}, 0.15)`,
-                border: `1px solid rgba(${fl.accentRgb}, ${submitting ? 0.1 : 0.5})`,
-                color: submitting ? `rgba(${fl.accentRgb}, 0.25)` : fl.accent,
+                background: submitting || blocked ? "transparent" : `rgba(${fl.accentRgb}, 0.15)`,
+                border: `1px solid rgba(${fl.accentRgb}, ${submitting || blocked ? 0.1 : 0.5})`,
+                color: submitting || blocked ? `rgba(${fl.accentRgb}, 0.25)` : fl.accent,
               }}>
               <span className="absolute inset-0 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
                 style={{ background: `rgba(${fl.accentRgb}, 0.12)` }} />

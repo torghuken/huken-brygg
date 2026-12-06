@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
+import { blockedMessage } from "@/lib/blocked-dates";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,6 +27,12 @@ export async function POST(req: NextRequest) {
         { error: "Manglende felter" },
         { status: 400 }
       );
+    }
+
+    // Fullbookede datoer tar ikke imot bordbooking
+    const blocked = blockedMessage(date, "no");
+    if (blocked) {
+      return NextResponse.json({ error: blocked }, { status: 409 });
     }
 
     // Insert booking with approval token
